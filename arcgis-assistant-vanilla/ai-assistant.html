@@ -40,6 +40,8 @@
     <arcgis-assistant-navigation-agent/>
     <arcgis-assistant-data-exploration-agent/>
     <arcgis-assistant-help-agent/>
+    <!-- custom agent, see sbb-transport-agent.js -->
+    <arcgis-assistant-agent id="sbb-agent"/>
 </arcgis-assistant>  '>
                   </arcgis-code-editor>    
 
@@ -92,6 +94,11 @@
     </template>
 
     <script type="module">
+      import { createSbbTransportAgent } from "./sbb-transport-agent.js";
+
+      // Streamable HTTP endpoint of the swiss-transport-mcp server; start it with .\start-sbb-mcp.ps1 (settings in .env).
+      const SBB_MCP_URL = "http://127.0.0.1:8000/mcp";
+
       const status = document.querySelector("#auth-status");
       const retryButton = document.querySelector("#retry-sign-in");
       const redirectKey = "arcgis-assistant-oauth-pending";
@@ -181,6 +188,16 @@
             console.error("Could not prepare original layer effects.", error);
             document.querySelector("#symbology-error").open = true;
           });
+
+          customElements.whenDefined("arcgis-map").then(async () => {
+            await mapElement.viewOnReady();
+            const agentElement = document.createElement("arcgis-assistant-agent");
+            agentElement.id = "sbb-agent";
+            agentElement.agent = await createSbbTransportAgent({ mapElement, mcpUrl: SBB_MCP_URL });
+            document.querySelector("arcgis-assistant").append(agentElement);
+          }).catch((error) => {
+            console.error("Could not register the SBB timetable agent.", error);
+          });
           
           customElements.whenDefined("arcgis-code-editor").then(async () => {
             const codeEditor = document.querySelector("#value-picker-snippets");
@@ -209,6 +226,8 @@
             "Gib mir eine Liste von vorhandenen Zonen zusammen mit ihrer Bedeutung und ergänze eine Spalte für die Flächensummen pro Zonentyp. Sortiere nach Flächensumme absteigend",            
             "In welchem Zonentyp liegt die Adresse Josefstrasse 218? Highlighte die Zone",
             "Wie gross ist die Grünflächenziffer in W4?",
+            "Wie komme ich mit dem Tram vom Paradeplatz zum Bahnhof Stadelhofen?",
+            "Nächste Züge von Zürich HB nach Winterthur",
           ];
         }
 

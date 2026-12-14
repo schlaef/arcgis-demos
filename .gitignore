@@ -1,0 +1,2 @@
+# Local secrets (e.g. opentransportdata.swiss API key for swiss-transport-mcp)
+.env
